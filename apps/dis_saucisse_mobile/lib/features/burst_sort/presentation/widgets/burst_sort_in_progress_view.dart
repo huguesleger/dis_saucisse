@@ -3,7 +3,6 @@ import 'package:dis_saucisse_mobile/features/burst_sort/presentation/widgets/bur
 import 'package:dis_saucisse_mobile/features/burst_sort/presentation/widgets/burst_sort_sheet.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/presentation/widgets/burst_sort_top_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BurstSortInProgressView extends StatelessWidget {
   const BurstSortInProgressView({super.key, required this.state});
@@ -17,11 +16,7 @@ class BurstSortInProgressView extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            BurstSortPhoto(
-              photoId: state.cursor.photoId,
-              onKeep: context.read<BurstSortCubit>().keep,
-              onDiscard: context.read<BurstSortCubit>().discard,
-            ),
+            BurstSortPhoto(photoId: state.cursor.photoId),
             const Positioned(
               top: 0,
               left: 0,

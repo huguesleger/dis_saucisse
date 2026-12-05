@@ -33,11 +33,6 @@ class BurstSortSheet extends StatelessWidget {
                 style: DsTextStyles.caption,
               ),
               BurstSortThumbnails(state: state),
-              Text(
-                t.burstSort.sheet.swipeHint,
-                style: DsTextStyles.caption,
-                textAlign: TextAlign.center,
-              ),
               Row(
                 spacing: DsSpacing.s,
                 children: <Widget>[

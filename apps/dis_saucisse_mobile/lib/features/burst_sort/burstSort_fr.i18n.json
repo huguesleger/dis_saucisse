@@ -10,7 +10,6 @@
       "single": "1 photo dans cette rafale",
       "several": "{count} photos dans cette rafale"
     },
-    "swipeHint": "Glisse vers le haut pour garder, vers le bas pour écarter",
     "discard": "Écarter",
     "keep": "Garder"
   }

@@ -363,9 +363,6 @@ class Translations$burstSort$sheet$fr {
 	// Translations
 	late final Translations$burstSort$sheet$photoCount$fr photoCount = Translations$burstSort$sheet$photoCount$fr.internal(_root);
 
-	/// fr: 'Glisse vers le haut pour garder, vers le bas pour écarter'
-	String get swipeHint => 'Glisse vers le haut pour garder, vers le bas pour écarter';
-
 	/// fr: 'Écarter'
 	String get discard => 'Écarter';
 
@@ -1703,7 +1700,6 @@ extension on Translations {
 			'burstSort.finished.message' => 'Bravo, il ne reste plus aucune rafale à trier ici.',
 			'burstSort.sheet.photoCount.single' => '1 photo dans cette rafale',
 			'burstSort.sheet.photoCount.several' => ({required Object count}) => '${count} photos dans cette rafale',
-			'burstSort.sheet.swipeHint' => 'Glisse vers le haut pour garder, vers le bas pour écarter',
 			'burstSort.sheet.discard' => 'Écarter',
 			'burstSort.sheet.keep' => 'Garder',
 			'discarded.back' => 'Retour',
