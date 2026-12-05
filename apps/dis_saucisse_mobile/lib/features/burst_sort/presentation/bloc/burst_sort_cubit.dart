@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:dis_saucisse_mobile/config/setup_get_it.dart';
+import 'package:dis_saucisse_mobile/features/burst_sort/domain/entities/burst_sort_scope.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/domain/entities/photo_decision.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/domain/entities/sort_cursor.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/domain/photo_decision_repository.dart';
@@ -12,6 +13,7 @@ import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/photo_
 import 'package:dis_saucisse_mobile/features/photo_events/domain/use_cases/event_library_load.dart';
 import 'package:dis_saucisse_mobile/features/photo_events/domain/use_cases/load_event_library.dart';
 import 'package:dis_saucisse_mobile/features/photo_library/domain/entities/photo_id.dart';
+import 'package:dis_saucisse_mobile/features/photo_library/domain/entities/photo_month.dart';
 import 'package:dis_saucisse_mobile/features/photo_library/domain/photo_library_failure.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
@@ -20,17 +22,17 @@ part 'burst_sort_state.dart';
 
 class BurstSortCubit extends SafeCubit<BurstSortState> {
   BurstSortCubit({
-    required Option<EventId> eventId,
+    required BurstSortScope scope,
     LoadEventLibrary? loadEventLibrary,
     PhotoDecisionRepository? photoDecisionRepository,
     Duration? minimalLoading,
-  }) : _eventId = eventId,
+  }) : _scope = scope,
        _loadEventLibrary = loadEventLibrary ?? LoadEventLibrary(),
        _photoDecisionRepository = photoDecisionRepository ?? getIt.get<PhotoDecisionRepository>(),
        _minimalLoading = minimalLoading ?? DsLoader.minDuration,
        super(const BurstSortLoading());
 
-  final Option<EventId> _eventId;
+  final BurstSortScope _scope;
   final LoadEventLibrary _loadEventLibrary;
   final PhotoDecisionRepository _photoDecisionRepository;
   final Duration _minimalLoading;
@@ -66,14 +68,19 @@ class BurstSortCubit extends SafeCubit<BurstSortState> {
   };
 
   BurstSortState _start(EventLibrary library) {
-    final List<PhotoEvent> events = _eventId.match(
-      () =>
-          eventsToSort(library.events, library.decisions)
-            ..sort((PhotoEvent a, PhotoEvent b) => b.startedAt.compareTo(a.startedAt)),
-      (EventId id) => library.events.where((PhotoEvent event) => event.id == id).toList(),
-    );
+    final List<PhotoEvent> events = switch (_scope) {
+      BurstSortAllEvents() => _newestFirst(eventsToSort(library.events, library.decisions)),
+      BurstSortMonth(:final PhotoMonth month) => _newestFirst(
+        eventsToSort(library.events, library.decisions).where((PhotoEvent event) => event.month == month).toList(),
+      ),
+      BurstSortEvent(:final EventId eventId) =>
+        library.events.where((PhotoEvent event) => event.id == eventId).toList(),
+    };
     return _sortingFrom(library, events, nextUndecided(events, library.decisions));
   }
+
+  List<PhotoEvent> _newestFirst(List<PhotoEvent> events) =>
+      events..sort((PhotoEvent a, PhotoEvent b) => b.startedAt.compareTo(a.startedAt));
 
   Future<void> _decide(PhotoDecision decision) => switch (state) {
     final BurstSortInProgress sorting =>

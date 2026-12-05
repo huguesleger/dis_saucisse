@@ -1,5 +1,6 @@
 import 'package:dis_saucisse_mobile/core/presentation/widgets/main_shell.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/presentation/bloc/burst_sort_cubit.dart';
+import 'package:dis_saucisse_mobile/features/burst_sort/presentation/burst_sort_scope_query.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/presentation/burst_sort_screen.dart';
 import 'package:dis_saucisse_mobile/features/discarded_photos/presentation/bloc/discarded_photos_cubit.dart';
 import 'package:dis_saucisse_mobile/features/discarded_photos/presentation/discarded_photos_screen.dart';
@@ -12,7 +13,6 @@ import 'package:dis_saucisse_mobile/features/memories/presentation/memories_scre
 import 'package:dis_saucisse_mobile/features/photo_library/presentation/sorting_start/bloc/sorting_start_cubit.dart';
 import 'package:dis_saucisse_mobile/features/pairing/presentation/bloc/pair_computer_cubit.dart';
 import 'package:dis_saucisse_mobile/features/pairing/presentation/pair_computer_screen.dart';
-import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/event_id.dart';
 import 'package:dis_saucisse_mobile/features/photo_library/presentation/sorting_start/sorting_start_screen.dart';
 import 'package:dis_saucisse_mobile/features/photo_quality/domain/entities/quality_issue.dart';
 import 'package:dis_saucisse_mobile/features/photo_quality/presentation/bloc/photo_quality_cubit.dart';
@@ -24,7 +24,6 @@ import 'package:dis_saucisse_mobile/features/transfer/presentation/bloc/transfer
 import 'package:dis_saucisse_mobile/features/transfer/presentation/transfer_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 
 part '../../features/burst_sort/presentation/burst_sort_page_route.dart';

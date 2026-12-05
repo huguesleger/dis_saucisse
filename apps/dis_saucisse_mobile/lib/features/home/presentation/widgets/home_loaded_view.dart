@@ -1,5 +1,6 @@
 import 'package:core_ui/core_ui.dart';
 import 'package:dis_saucisse_mobile/core/router/routes.dart';
+import 'package:dis_saucisse_mobile/features/burst_sort/domain/entities/burst_sort_scope.dart';
 import 'package:dis_saucisse_mobile/features/home/presentation/bloc/home_cubit.dart';
 import 'package:dis_saucisse_mobile/features/home/presentation/home_event_menu.dart';
 import 'package:dis_saucisse_mobile/features/home/presentation/home_navigation.dart';
@@ -15,7 +16,6 @@ import 'package:dis_saucisse_mobile/features/photo_quality/domain/rules/photo_qu
 import 'package:dis_saucisse_mobile/features/photo_quality/presentation/bloc/photo_quality_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fpdart/fpdart.dart';
 
 class HomeLoadedView extends StatelessWidget {
   const HomeLoadedView({super.key, required this.state});
@@ -77,7 +77,7 @@ class HomeLoadedView extends StatelessWidget {
                   eventsByMonth: state.visibleEventsByMonth,
                   decisions: state.library.decisions,
                   onEventTap: (PhotoEvent event) =>
-                      openBurstSort(context, cubit: context.read<HomeCubit>(), eventId: some(event.id)),
+                      openBurstSort(context, cubit: context.read<HomeCubit>(), scope: BurstSortEvent(event.id)),
                   onEventMore: (PhotoEvent event) =>
                       openEventMenu(context, cubit: context.read<HomeCubit>(), event: event),
                 ),
@@ -93,7 +93,14 @@ class HomeLoadedView extends StatelessWidget {
         child: HomeBottomActions(
           onStartSorting: state.photosLeftToSort.isEmpty
               ? null
-              : () => openBurstSort(context, cubit: context.read<HomeCubit>(), eventId: none()),
+              : () => openBurstSort(
+                  context,
+                  cubit: context.read<HomeCubit>(),
+                  scope: state.selectedMonth.match<BurstSortScope>(
+                    () => const BurstSortAllEvents(),
+                    BurstSortMonth.new,
+                  ),
+                ),
         ),
       ),
     ],

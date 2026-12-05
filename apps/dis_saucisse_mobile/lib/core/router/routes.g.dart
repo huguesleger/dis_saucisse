@@ -25,15 +25,24 @@ RouteBase get $burstSortPageRoute => GoRouteData.$route(
 );
 
 mixin $BurstSortPageRoute on GoRouteData {
-  static BurstSortPageRoute _fromState(GoRouterState state) =>
-      BurstSortPageRoute(eventId: state.uri.queryParameters['event-id']);
+  static BurstSortPageRoute _fromState(
+    GoRouterState state,
+  ) => BurstSortPageRoute(
+    eventId: state.uri.queryParameters['event-id'],
+    year: _$convertMapValue('year', state.uri.queryParameters, int.tryParse),
+    month: _$convertMapValue('month', state.uri.queryParameters, int.tryParse),
+  );
 
   BurstSortPageRoute get _self => this as BurstSortPageRoute;
 
   @override
   String get location => GoRouteData.$location(
     '/tri',
-    queryParams: {if (_self.eventId != null) 'event-id': _self.eventId},
+    queryParams: {
+      if (_self.eventId != null) 'event-id': _self.eventId,
+      if (_self.year != null) 'year': _self.year!.toString(),
+      if (_self.month != null) 'month': _self.month!.toString(),
+    },
   );
 
   @override
@@ -43,10 +52,20 @@ mixin $BurstSortPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
 }
 
 RouteBase get $discardedPhotosPageRoute => GoRouteData.$route(
@@ -57,7 +76,8 @@ RouteBase get $discardedPhotosPageRoute => GoRouteData.$route(
 );
 
 mixin $DiscardedPhotosPageRoute on GoRouteData {
-  static DiscardedPhotosPageRoute _fromState(GoRouterState state) => const DiscardedPhotosPageRoute();
+  static DiscardedPhotosPageRoute _fromState(GoRouterState state) =>
+      const DiscardedPhotosPageRoute();
 
   @override
   String get location => GoRouteData.$location('/ecartees');
@@ -69,7 +89,8 @@ mixin $DiscardedPhotosPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
@@ -83,7 +104,8 @@ RouteBase get $freeSpacePageRoute => GoRouteData.$route(
 );
 
 mixin $FreeSpacePageRoute on GoRouteData {
-  static FreeSpacePageRoute _fromState(GoRouterState state) => const FreeSpacePageRoute();
+  static FreeSpacePageRoute _fromState(GoRouterState state) =>
+      const FreeSpacePageRoute();
 
   @override
   String get location => GoRouteData.$location('/liberer');
@@ -95,7 +117,8 @@ mixin $FreeSpacePageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
@@ -109,7 +132,8 @@ RouteBase get $pairComputerPageRoute => GoRouteData.$route(
 );
 
 mixin $PairComputerPageRoute on GoRouteData {
-  static PairComputerPageRoute _fromState(GoRouterState state) => const PairComputerPageRoute();
+  static PairComputerPageRoute _fromState(GoRouterState state) =>
+      const PairComputerPageRoute();
 
   @override
   String get location => GoRouteData.$location('/associer');
@@ -121,7 +145,8 @@ mixin $PairComputerPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
@@ -135,7 +160,8 @@ RouteBase get $sortingStartPageRoute => GoRouteData.$route(
 );
 
 mixin $SortingStartPageRoute on GoRouteData {
-  static SortingStartPageRoute _fromState(GoRouterState state) => const SortingStartPageRoute();
+  static SortingStartPageRoute _fromState(GoRouterState state) =>
+      const SortingStartPageRoute();
 
   @override
   String get location => GoRouteData.$location('/demarrage');
@@ -147,7 +173,8 @@ mixin $SortingStartPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
@@ -161,11 +188,12 @@ RouteBase get $qualityReviewPageRoute => GoRouteData.$route(
 );
 
 mixin $QualityReviewPageRoute on GoRouteData {
-  static QualityReviewPageRoute _fromState(GoRouterState state) => QualityReviewPageRoute(
-    issue: _$QualityIssueEnumMap._$fromName(
-      state.pathParameters['issue']!,
-    )!,
-  );
+  static QualityReviewPageRoute _fromState(GoRouterState state) =>
+      QualityReviewPageRoute(
+        issue: _$QualityIssueEnumMap._$fromName(
+          state.pathParameters['issue']!,
+        )!,
+      );
 
   QualityReviewPageRoute get _self => this as QualityReviewPageRoute;
 
@@ -181,7 +209,8 @@ mixin $QualityReviewPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
@@ -193,7 +222,8 @@ const _$QualityIssueEnumMap = {
 };
 
 extension<T extends Enum> on Map<T, String> {
-  T? _$fromName(String? value) => entries.where((element) => element.value == value).firstOrNull?.key;
+  T? _$fromName(String? value) =>
+      entries.where((element) => element.value == value).firstOrNull?.key;
 }
 
 RouteBase get $transferPageRoute => GoRouteData.$route(
@@ -204,7 +234,8 @@ RouteBase get $transferPageRoute => GoRouteData.$route(
 );
 
 mixin $TransferPageRoute on GoRouteData {
-  static TransferPageRoute _fromState(GoRouterState state) => const TransferPageRoute();
+  static TransferPageRoute _fromState(GoRouterState state) =>
+      const TransferPageRoute();
 
   @override
   String get location => GoRouteData.$location('/envoi');
@@ -216,7 +247,8 @@ mixin $TransferPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
@@ -259,7 +291,8 @@ RouteBase get $mainShellRoute => StatefulShellRouteData.$route(
 );
 
 extension $MainShellRouteExtension on MainShellRoute {
-  static MainShellRoute _fromState(GoRouterState state) => const MainShellRoute();
+  static MainShellRoute _fromState(GoRouterState state) =>
+      const MainShellRoute();
 }
 
 mixin $HomePageRoute on GoRouteData {
@@ -275,14 +308,16 @@ mixin $HomePageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
 }
 
 mixin $MemoriesPageRoute on GoRouteData {
-  static MemoriesPageRoute _fromState(GoRouterState state) => const MemoriesPageRoute();
+  static MemoriesPageRoute _fromState(GoRouterState state) =>
+      const MemoriesPageRoute();
 
   @override
   String get location => GoRouteData.$location('/souvenirs');
@@ -294,14 +329,16 @@ mixin $MemoriesPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
 }
 
 mixin $SettingsPageRoute on GoRouteData {
-  static SettingsPageRoute _fromState(GoRouterState state) => const SettingsPageRoute();
+  static SettingsPageRoute _fromState(GoRouterState state) =>
+      const SettingsPageRoute();
 
   @override
   String get location => GoRouteData.$location('/reglages');
@@ -313,7 +350,8 @@ mixin $SettingsPageRoute on GoRouteData {
   Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
-  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
 
   @override
   void replace(BuildContext context) => context.replace(location);
