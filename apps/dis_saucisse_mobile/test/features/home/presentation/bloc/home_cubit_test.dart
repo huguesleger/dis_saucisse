@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/domain/entities/photo_decision.dart';
+import 'package:dis_saucisse_mobile/features/home/domain/home_failure.dart';
+import 'package:dis_saucisse_mobile/features/home/domain/selected_month_repository.dart';
 import 'package:dis_saucisse_mobile/features/home/presentation/bloc/home_cubit.dart';
 import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/event_boundaries.dart';
 import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/event_id.dart';
@@ -29,6 +31,8 @@ class _MockEventNameRepository extends Mock implements EventNameRepository {}
 
 class _MockEventBoundaryRepository extends Mock implements EventBoundaryRepository {}
 
+class _MockSelectedMonthRepository extends Mock implements SelectedMonthRepository {}
+
 final List<LibraryPhoto> _photos = <LibraryPhoto>[
   ...saturdayPhotos,
   photoTakenAt('october', DateTime(2026, 10, 2, 10)),
@@ -49,14 +53,21 @@ void main() {
   late _MockPhotoLibraryRepository photoLibraryRepository;
   late _MockEventNameRepository eventNameRepository;
   late _MockEventBoundaryRepository eventBoundaryRepository;
+  late _MockSelectedMonthRepository selectedMonthRepository;
 
-  setUpAll(() => registerFallbackValue(const EventBoundaries.none()));
+  setUpAll(() {
+    registerFallbackValue(const EventBoundaries.none());
+    registerFallbackValue(none<PhotoMonth>());
+  });
 
   setUp(() {
     loadEventLibrary = _MockLoadEventLibrary();
     photoLibraryRepository = _MockPhotoLibraryRepository();
     eventNameRepository = _MockEventNameRepository();
     eventBoundaryRepository = _MockEventBoundaryRepository();
+    selectedMonthRepository = _MockSelectedMonthRepository();
+    when(() => selectedMonthRepository.loadSelectedMonth()).thenReturn(TaskEither.right(none()));
+    when(() => selectedMonthRepository.saveSelectedMonth(any())).thenReturn(TaskEither.right(unit));
   });
 
   HomeCubit buildCubit() => HomeCubit(
@@ -65,6 +76,7 @@ void main() {
     photoLibraryRepository: photoLibraryRepository,
     eventNameRepository: eventNameRepository,
     eventBoundaryRepository: eventBoundaryRepository,
+    selectedMonthRepository: selectedMonthRepository,
   );
 
   blocTest<HomeCubit, HomeState>(
@@ -209,4 +221,94 @@ void main() {
     act: (HomeCubit cubit) => cubit.mergeWithPreviousEvent((cubit.state as HomeLoaded).events.last),
     expect: () => <Matcher>[],
   );
+
+  group('keeps the selected month', () {
+    const PhotoMonth october = PhotoMonth(year: 2026, month: 10);
+
+    blocTest<HomeCubit, HomeState>(
+      'when coming back from a burst',
+      setUp: () => when(() => loadEventLibrary()).thenReturn(TaskEither.right(EventLibraryLoaded(_library()))),
+      build: buildCubit,
+      seed: () => _loaded().copyWith(selectedMonth: some(october)),
+      act: (HomeCubit cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<HomeLoading>(),
+        isA<HomeLoaded>().having((HomeLoaded s) => s.selectedMonth, 'selected month', some(october)),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'when coming back to the tab',
+      setUp: () => when(() => loadEventLibrary()).thenReturn(TaskEither.right(EventLibraryLoaded(_library()))),
+      build: buildCubit,
+      seed: () => _loaded().copyWith(selectedMonth: some(october)),
+      act: (HomeCubit cubit) => cubit.refresh(),
+      expect: () => <Matcher>[
+        isA<HomeLoaded>().having((HomeLoaded s) => s.selectedMonth, 'selected month', some(october)),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'until the month has nothing left to sort',
+      setUp: () => when(() => loadEventLibrary()).thenReturn(
+        TaskEither.right(
+          EventLibraryLoaded(
+            _library(decisions: const <PhotoId, PhotoDecision>{PhotoId('october'): PhotoDecision.kept}),
+          ),
+        ),
+      ),
+      build: buildCubit,
+      seed: () => _loaded().copyWith(selectedMonth: some(october)),
+      act: (HomeCubit cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<HomeLoading>(),
+        isA<HomeLoaded>().having((HomeLoaded s) => s.selectedMonth, 'selected month', none<PhotoMonth>()),
+      ],
+    );
+  });
+
+  group('remembers the selected month after the app is closed', () {
+    const PhotoMonth october = PhotoMonth(year: 2026, month: 10);
+
+    blocTest<HomeCubit, HomeState>(
+      'opens on the saved month',
+      setUp: () {
+        when(() => loadEventLibrary()).thenReturn(TaskEither.right(EventLibraryLoaded(_library())));
+        when(() => selectedMonthRepository.loadSelectedMonth()).thenReturn(TaskEither.right(some(october)));
+      },
+      build: buildCubit,
+      act: (HomeCubit cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<HomeLoading>(),
+        isA<HomeLoaded>().having((HomeLoaded s) => s.selectedMonth, 'selected month', some(october)),
+      ],
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'saves the month the user selects',
+      build: buildCubit,
+      seed: _loaded,
+      act: (HomeCubit cubit) => cubit.selectMonth(some(october)),
+      expect: () => <Matcher>[
+        isA<HomeLoaded>().having((HomeLoaded s) => s.selectedMonth, 'selected month', some(october)),
+      ],
+      verify: (_) => verify(() => selectedMonthRepository.saveSelectedMonth(some(october))).called(1),
+    );
+
+    blocTest<HomeCubit, HomeState>(
+      'shows every month when the saved month cannot be read',
+      setUp: () {
+        when(() => loadEventLibrary()).thenReturn(TaskEither.right(EventLibraryLoaded(_library())));
+        when(
+          () => selectedMonthRepository.loadSelectedMonth(),
+        ).thenReturn(TaskEither.left(const SelectedMonthStorageFailure()));
+      },
+      build: buildCubit,
+      act: (HomeCubit cubit) => cubit.load(),
+      expect: () => <Matcher>[
+        isA<HomeLoading>(),
+        isA<HomeLoaded>().having((HomeLoaded s) => s.selectedMonth, 'selected month', none<PhotoMonth>()),
+      ],
+    );
+  });
 }

@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:dis_saucisse_mobile/app/app.dart';
 import 'package:dis_saucisse_mobile/config/setup_get_it.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/domain/entities/photo_decision.dart';
@@ -18,6 +19,8 @@ import 'package:dis_saucisse_mobile/features/photo_library/domain/sorting_start_
 import 'package:dis_saucisse_mobile/features/photo_library/presentation/sorting_start/sorting_start_screen.dart';
 import 'package:dis_saucisse_mobile/features/photo_quality/domain/entities/photo_quality.dart';
 import 'package:dis_saucisse_mobile/features/photo_quality/domain/photo_quality_repository.dart';
+import 'package:dis_saucisse_mobile/features/home/domain/selected_month_repository.dart';
+import 'package:dis_saucisse_mobile/features/photo_library/domain/entities/photo_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,6 +38,14 @@ class _MockPhotoDecisionRepository extends Mock implements PhotoDecisionReposito
 class _MockPhotoQualityRepository extends Mock implements PhotoQualityRepository {}
 
 class _MockIgnoredOriginsRepository extends Mock implements IgnoredOriginsRepository {}
+
+class _NoSelectedMonthRepository implements SelectedMonthRepository {
+  @override
+  TaskEither<AppFailure, Option<PhotoMonth>> loadSelectedMonth() => TaskEither.right(none());
+
+  @override
+  TaskEither<AppFailure, Unit> saveSelectedMonth(Option<PhotoMonth> month) => TaskEither.right(unit);
+}
 
 void main() {
   late _MockPhotoLibraryRepository photoLibraryRepository;
@@ -65,7 +76,8 @@ void main() {
       ..registerSingleton<EventNameRepository>(eventNameRepository)
       ..registerSingleton<PhotoLibraryRepository>(photoLibraryRepository)
       ..registerSingleton<SortingStartRepository>(sortingStartRepository)
-      ..registerSingleton<PhotoQualityRepository>(photoQualityRepository);
+      ..registerSingleton<PhotoQualityRepository>(photoQualityRepository)
+      ..registerSingleton<SelectedMonthRepository>(_NoSelectedMonthRepository());
   });
 
   tearDown(getIt.reset);

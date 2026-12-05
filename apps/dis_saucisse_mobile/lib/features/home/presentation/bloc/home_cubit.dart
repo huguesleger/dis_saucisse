@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:dis_saucisse_mobile/config/setup_get_it.dart';
 import 'package:dis_saucisse_mobile/features/burst_sort/domain/rules/sorting_progress.dart';
+import 'package:dis_saucisse_mobile/features/home/domain/selected_month_repository.dart';
 import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/event_boundaries.dart';
 import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/event_id.dart';
 import 'package:dis_saucisse_mobile/features/photo_events/domain/entities/event_library.dart';
@@ -28,11 +29,13 @@ class HomeCubit extends SafeCubit<HomeState> {
     PhotoLibraryRepository? photoLibraryRepository,
     EventNameRepository? eventNameRepository,
     EventBoundaryRepository? eventBoundaryRepository,
+    SelectedMonthRepository? selectedMonthRepository,
     Duration? minimalLoading,
   }) : _loadEventLibrary = loadEventLibrary ?? LoadEventLibrary(),
        _photoLibraryRepository = photoLibraryRepository ?? getIt.get<PhotoLibraryRepository>(),
        _eventNameRepository = eventNameRepository ?? getIt.get<EventNameRepository>(),
        _eventBoundaryRepository = eventBoundaryRepository ?? getIt.get<EventBoundaryRepository>(),
+       _selectedMonthRepository = selectedMonthRepository ?? getIt.get<SelectedMonthRepository>(),
        _minimalLoading = minimalLoading ?? DsSkeletonizer.minDuration,
        super(const HomeLoading());
 
@@ -40,38 +43,54 @@ class HomeCubit extends SafeCubit<HomeState> {
   final PhotoLibraryRepository _photoLibraryRepository;
   final EventNameRepository _eventNameRepository;
   final EventBoundaryRepository _eventBoundaryRepository;
+  final SelectedMonthRepository _selectedMonthRepository;
   final Duration _minimalLoading;
 
   Future<void> load() {
+    final TaskEither<AppFailure, Option<PhotoMonth>> selectedMonth = _selectedMonth;
     emit(const HomeLoading());
-    return _loadLibrary(_minimalLoading);
+    return _loadLibrary(_minimalLoading, selectedMonth);
   }
 
-  Future<void> refresh() => _loadLibrary(Duration.zero);
+  Future<void> refresh() => _loadLibrary(Duration.zero, _selectedMonth);
 
-  Future<void> _loadLibrary(Duration minimalDelay) => _loadEventLibrary()
-      .withMinimalDelay(minimalDelay)
-      .match(
-        HomeFailed.new,
-        (EventLibraryLoad load) => switch (load) {
+  TaskEither<AppFailure, Option<PhotoMonth>> get _selectedMonth => switch (state) {
+    HomeLoaded(:final Option<PhotoMonth> selectedMonth) => TaskEither<AppFailure, Option<PhotoMonth>>.right(
+      selectedMonth,
+    ),
+    HomeLoading() ||
+    HomeNeedsSortingStart() ||
+    HomeAccessDenied() ||
+    HomeFailed() => _selectedMonthRepository.loadSelectedMonth().orElse(
+      (AppFailure _) => TaskEither<AppFailure, Option<PhotoMonth>>.right(none()),
+    ),
+  };
+
+  Future<void> _loadLibrary(Duration minimalDelay, TaskEither<AppFailure, Option<PhotoMonth>> selectedMonth) =>
+      TaskEither<AppFailure, HomeState>.Do(($) async {
+        final EventLibraryLoad load = await $(_loadEventLibrary());
+        final Option<PhotoMonth> month = await $(selectedMonth);
+        return switch (load) {
           EventLibraryNeedsSortingStart() => const HomeNeedsSortingStart(),
           EventLibraryAccessDenied() => const HomeAccessDenied(),
-          EventLibraryLoaded(:final EventLibrary library) => HomeLoaded(
-            library: library,
-            selectedMonth: switch (state) {
-              HomeLoaded(:final Option<PhotoMonth> selectedMonth) => selectedMonth,
-              HomeLoading() || HomeNeedsSortingStart() || HomeAccessDenied() || HomeFailed() => none(),
-            },
-          ),
-        },
-      )
-      .map(emit)
-      .run();
+          EventLibraryLoaded(:final EventLibrary library) => _loadedKeeping(library, month),
+        };
+      }).withMinimalDelay(minimalDelay).match(HomeFailed.new, identity).map(emit).run();
 
-  void selectMonth(Option<PhotoMonth> month) => switch (state) {
-    final HomeLoaded loaded => emit(loaded.copyWith(selectedMonth: month)),
-    HomeLoading() || HomeNeedsSortingStart() || HomeAccessDenied() || HomeFailed() => null,
+  HomeLoaded _loadedKeeping(EventLibrary library, Option<PhotoMonth> selectedMonth) {
+    final HomeLoaded loaded = HomeLoaded(library: library, selectedMonth: none());
+    return loaded.copyWith(selectedMonth: selectedMonth.filter(loaded.months.contains));
+  }
+
+  Future<void> selectMonth(Option<PhotoMonth> month) => switch (state) {
+    final HomeLoaded loaded => _select(loaded, month),
+    HomeLoading() || HomeNeedsSortingStart() || HomeAccessDenied() || HomeFailed() => Future<void>.value(),
   };
+
+  Future<void> _select(HomeLoaded loaded, Option<PhotoMonth> month) {
+    emit(loaded.copyWith(selectedMonth: month));
+    return _selectedMonthRepository.saveSelectedMonth(month).run();
+  }
 
   Future<void> renameEvent(EventId id, Option<String> name) => _updateLibrary(
     (EventLibrary library) => _eventNameRepository
