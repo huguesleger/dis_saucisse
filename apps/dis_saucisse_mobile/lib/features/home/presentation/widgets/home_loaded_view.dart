@@ -37,7 +37,10 @@ class HomeLoadedView extends StatelessWidget {
             children: <Widget>[
               Padding(
                 padding: _gutter,
-                child: HomeTopBar(onComputerTap: () => const TransferPageRoute().push<void>(context)),
+                child: HomeTopBar(
+                  onCalendarTap: () => openMonthPicker(context, cubit: context.read<HomeCubit>(), state: state),
+                  onComputerTap: () => const TransferPageRoute().push<void>(context),
+                ),
               ),
               const SizedBox(height: DsSpacing.xl),
               Padding(

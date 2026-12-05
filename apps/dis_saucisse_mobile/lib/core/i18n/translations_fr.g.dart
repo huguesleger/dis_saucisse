@@ -181,6 +181,8 @@ class Translations$home$fr {
 
 	/// fr: 'Lancer le tri'
 	String get startSorting => 'Lancer le tri';
+
+	late final Translations$home$monthPicker$fr monthPicker = Translations$home$monthPicker$fr.internal(_root);
 }
 
 // Path: memories
@@ -855,11 +857,35 @@ class Translations$home$topBar$fr {
 
 	// Translations
 
-	/// fr: 'Calendrier'
-	String get calendar => 'Calendrier';
+	/// fr: 'Choisir un mois'
+	String get calendar => 'Choisir un mois';
 
 	/// fr: 'Ordinateur'
 	String get computer => 'Ordinateur';
+}
+
+// Path: home.monthPicker
+class Translations$home$monthPicker$fr {
+	Translations$home$monthPicker$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Choisir un mois'
+	String get title => 'Choisir un mois';
+
+	/// fr: 'Les mois qui ont encore des photos à trier'
+	String get subtitle => 'Les mois qui ont encore des photos à trier';
+
+	/// fr: 'Tous les mois'
+	String get allMonths => 'Tous les mois';
+
+	/// fr: '1 photo à trier'
+	String get photosSingle => '1 photo à trier';
+
+	/// fr: '{count} photos à trier'
+	String photosSeveral({required Object count}) => '${count} photos à trier';
 }
 
 // Path: memories.photoCount
@@ -1786,11 +1812,16 @@ extension on Translations {
 			'home.quality.blurry' => 'photos floues',
 			'home.quality.analyzingSingle' => 'Analyse en cours… encore 1 photo',
 			'home.quality.analyzingSeveral' => ({required Object count}) => 'Analyse en cours… encore ${count} photos',
-			'home.topBar.calendar' => 'Calendrier',
+			'home.topBar.calendar' => 'Choisir un mois',
 			'home.topBar.computer' => 'Ordinateur',
 			'home.allMonths' => 'Tout',
 			'home.allSorted' => 'Tout est trié pour le moment. Saucisse !',
 			'home.startSorting' => 'Lancer le tri',
+			'home.monthPicker.title' => 'Choisir un mois',
+			'home.monthPicker.subtitle' => 'Les mois qui ont encore des photos à trier',
+			'home.monthPicker.allMonths' => 'Tous les mois',
+			'home.monthPicker.photosSingle' => '1 photo à trier',
+			'home.monthPicker.photosSeveral' => ({required Object count}) => '${count} photos à trier',
 			'memories.photoCount.single' => '1 photo',
 			'memories.photoCount.several' => ({required Object count}) => '${count} photos',
 			'memories.eventCount.zero' => 'aucun événement',

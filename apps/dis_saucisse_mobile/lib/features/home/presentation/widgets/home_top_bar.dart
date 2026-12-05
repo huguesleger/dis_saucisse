@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:dis_saucisse_mobile/core/i18n/translations.g.dart';
 
 class HomeTopBar extends StatelessWidget {
-  const HomeTopBar({super.key, required this.onComputerTap});
+  const HomeTopBar({super.key, required this.onCalendarTap, required this.onComputerTap});
 
+  final VoidCallback onCalendarTap;
   final VoidCallback onComputerTap;
 
   @override
@@ -12,7 +13,7 @@ class HomeTopBar extends StatelessWidget {
     children: <Widget>[
       const DsLogoPill(),
       const Spacer(),
-      DsRoundIconButton(icon: Icons.calendar_today_outlined, tooltip: t.home.topBar.calendar, onPressed: () {}),
+      DsRoundIconButton(icon: Icons.calendar_today_outlined, tooltip: t.home.topBar.calendar, onPressed: onCalendarTap),
       const SizedBox(width: DsSpacing.xs),
       DsRoundIconButton(
         icon: Icons.desktop_windows_outlined,

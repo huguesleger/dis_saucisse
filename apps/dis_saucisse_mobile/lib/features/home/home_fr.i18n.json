@@ -18,10 +18,17 @@
     "analyzingSeveral": "Analyse en cours… encore {count} photos"
   },
   "topBar": {
-    "calendar": "Calendrier",
+    "calendar": "Choisir un mois",
     "computer": "Ordinateur"
   },
   "allMonths": "Tout",
   "allSorted": "Tout est trié pour le moment. Saucisse !",
-  "startSorting": "Lancer le tri"
+  "startSorting": "Lancer le tri",
+  "monthPicker": {
+    "title": "Choisir un mois",
+    "subtitle": "Les mois qui ont encore des photos à trier",
+    "allMonths": "Tous les mois",
+    "photosSingle": "1 photo à trier",
+    "photosSeveral": "{count} photos à trier"
+  }
 }
