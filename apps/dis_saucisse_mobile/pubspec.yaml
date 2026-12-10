@@ -1,7 +1,7 @@
 name: dis_saucisse_mobile
 description: "Dis Saucisse ! mobile app: sort photos and send them to the computer."
 publish_to: none
-version: 0.2.0+2
+version: 0.2.0+3
 resolution: workspace
 
 environment:
